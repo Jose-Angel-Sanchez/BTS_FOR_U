@@ -1,4 +1,4 @@
-export type FeedKind = 'image' | 'video';
+import type { SizedImage } from '@/lib/imageVariants';
 
 export interface FeedImage {
   id: string;
@@ -9,32 +9,13 @@ export interface FeedImage {
   member: string | null;
   width?: number;
   height?: number;
+  ratio?: number;
+  variants?: SizedImage[];
   tags: string[];
 }
 
-export interface FeedVideo {
-  id: string;
-  type: 'video';
-  title: string;
-  url: string;
-  source: string;
-  member: string | null;
-  videoId: string;
-  height?: number;
-  tags: string[];
-}
-
-export type FeedItem = FeedImage | FeedVideo;
-
-export interface FeedResponse {
-  items: FeedItem[];
+export interface FeedPage {
+  items: FeedImage[];
   page: number;
-  size: number;
   nextPage: number;
-}
-
-export interface FeedQuery {
-  page?: number;
-  size?: number;
-  member?: string;
 }
