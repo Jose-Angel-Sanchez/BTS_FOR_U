@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { GamePhoto } from '@/hooks/useGamePhotos';
+import type { GamePhoto } from '@/lib/gamePhotos';
 
 const FIRST_BLOCKS = 7;
 const LAST_BLOCKS = 96;
@@ -15,7 +15,7 @@ export default function PixelPhoto({ photo, seconds, revealed }: { photo: GamePh
   useEffect(() => {
     const context = canvas.current?.getContext('2d');
     const { element } = photo;
-    if (!context || !element) return;
+    if (!context) return;
     const small = document.createElement('canvas');
     const start = performance.now();
     let shown = 0;

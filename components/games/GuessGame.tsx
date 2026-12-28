@@ -5,10 +5,9 @@ import { useEffect, useState } from 'react';
 import GameFrame from '@/components/games/GameFrame';
 import PixelPhoto from '@/components/games/PixelPhoto';
 import Quiz from '@/components/games/Quiz';
-import { type GamePhoto, loadPhoto } from '@/hooks/useGamePhotos';
-import { fetchFeedPage } from '@/lib/clientFeed';
+import type { GamePhoto } from '@/lib/gamePhotos';
+import { loadPhotosOf } from '@/lib/memberPhotos';
 import type { GameInfo } from '@/lib/games';
-import { ratioOf } from '@/lib/masonry';
 import { shuffle } from '@/lib/random';
 import { BTS_MEMBERS, guessOptions, memberName, type Question } from '@/lib/trivia';
 
@@ -23,15 +22,11 @@ interface Round {
 }
 
 async function memberRounds(id: string): Promise<Round[]> {
-  const { items } = await fetchFeedPage(0, id);
-  const clear = shuffle(items.filter(({ member }) => member === id))
-    .sort((a, b) => Number(ratioOf(b) > 1) - Number(ratioOf(a) > 1))
-    .slice(0, 2);
-  const photos = await Promise.all(clear.map((image) => loadPhoto(image).catch(() => null)));
-  return photos.flatMap((photo) => (photo ? [{
+  const photos = await loadPhotosOf(id, 2);
+  return photos.map((photo) => ({
     photo,
     question: { prompt: '¿Quién está en la foto?', answer: memberName(id), options: guessOptions(id).map(memberName) },
-  }] : []));
+  }));
 }
 
 async function buildRounds(): Promise<Round[]> {

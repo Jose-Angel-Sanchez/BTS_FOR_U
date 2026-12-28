@@ -31,6 +31,7 @@ export default function Quiz({ game, questions, seconds, stage, onAgain }: QuizP
   const started = useRef(0);
   const question = questions[state.index];
   const answered = state.phase === 'answered';
+  const art = question && stage?.(state.index, answered);
 
   const answer = useCallback((picked: string | null) => {
     const left = 1 - (performance.now() - started.current) / (seconds * 1000);
@@ -63,8 +64,8 @@ export default function Quiz({ game, questions, seconds, stage, onAgain }: QuizP
       <div className="quiz">
         <div className="timer" key={state.index} data-stopped={answered || undefined} style={{ '--seconds': `${seconds}s` } as CSSProperties}><span /></div>
         <div className="quiz-prompt">
-          {stage?.(state.index, answered)}
-          <h2 key={question.prompt} className={stage ? 'text-xl sm:text-2xl' : 'text-[clamp(1.8rem,8.4vw,2.4rem)] sm:text-5xl lg:text-6xl'}>{question.prompt}</h2>
+          {art}
+          <h2 key={question.prompt} className={art ? 'text-[1.35rem] sm:text-3xl' : 'text-[clamp(1.8rem,8.4vw,2.4rem)] sm:text-5xl lg:text-6xl'}>{question.prompt}</h2>
           <p className="min-h-6 font-semibold" aria-live="assertive">
             {answered && (state.gained ? `+${state.gained}${state.streak > 1 ? `, racha de ${state.streak}` : ''}` : `${state.picked ? '' : 'Se acabó el tiempo. '}Era ${question.answer}`)}
           </p>

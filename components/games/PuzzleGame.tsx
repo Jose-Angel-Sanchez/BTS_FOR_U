@@ -5,7 +5,8 @@ import { type CSSProperties, type PointerEvent, useCallback, useEffect, useMemo,
 import GameFrame, { Stat } from '@/components/games/GameFrame';
 import { HeartBurst } from '@/components/games/ResultCard';
 import { useFit } from '@/hooks/useFit';
-import { type GamePhoto, useGamePhotos } from '@/hooks/useGamePhotos';
+import { useGamePhotos } from '@/hooks/useGamePhotos';
+import type { GamePhoto } from '@/lib/gamePhotos';
 import { formatTime, type GameInfo } from '@/lib/games';
 import { isSolved, puzzleGrid, scramble, swapTiles } from '@/lib/puzzle';
 import { addToCount, saveBest, useScores } from '@/store/scores';
@@ -93,7 +94,7 @@ function PuzzleBoard({ photo, across, peek, onMove, onSolved }: { photo: GamePho
 }
 
 export default function PuzzleGame({ game }: { game: GameInfo }) {
-  const { photo, nextPhoto } = useGamePhotos();
+  const { photo, failed, nextPhoto } = useGamePhotos();
   const scores = useScores();
   const [across, setAcross] = useState(3);
   const [moves, setMoves] = useState(0);
@@ -132,7 +133,7 @@ export default function PuzzleGame({ game }: { game: GameInfo }) {
         {photo ? (
           <PuzzleBoard key={`${photo.url}-${across}`} photo={photo} across={across} peek={peek} onMove={() => setMoves(moves + 1)} onSolved={finish} />
         ) : (
-          <div className="fit-area"><p className="text-muted" role="status">Preparando una foto</p></div>
+          <div className="fit-area"><p className="max-w-xs text-center text-muted" role="status">{failed ? 'No llegó ninguna foto. Revisa tu conexión y toca «Otra foto»' : 'Preparando una foto'}</p></div>
         )}
         <div className="puzzle-tools">
           <p className="w-full text-center text-sm text-muted" aria-live="polite">

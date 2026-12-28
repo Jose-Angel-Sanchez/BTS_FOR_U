@@ -4,6 +4,8 @@ export interface Question {
   prompt: string;
   options: string[];
   answer: string;
+  about?: string;
+  secret?: boolean;
 }
 
 export interface MemberProfile {
@@ -67,8 +69,8 @@ const GROUP_QUESTIONS: Question[] = [
   { prompt: '¿Qué álbum antológico repasa la historia de BTS?', answer: 'Proof', options: ['BE', 'Proof', 'WINGS', 'ARIRANG'] },
   { prompt: '¿Qué frase en inglés adoptó BTS para su nombre en 2017?', answer: 'Beyond The Scene', options: ['Beyond The Story', 'Beyond The Scene', 'Behind The Sound', 'Born To Shine'] },
   { prompt: '¿Qué canción fue su primer número 1 en el Billboard Hot 100?', answer: 'Dynamite', options: ['Dynamite', 'Butter', 'DNA', 'Boy With Luv'] },
-  { prompt: '¿Quién inventó la palabra «borahae»?', answer: 'V', options: ['V', 'Jimin', 'RM', 'Jin'] },
-  { prompt: '¿Quién es el líder de BTS?', answer: 'RM', options: ['RM', 'Jin', 'SUGA', 'j-hope'] },
+  { prompt: '¿Quién inventó la palabra «borahae»?', answer: 'V', options: ['V', 'Jimin', 'RM', 'Jin'], about: 'v', secret: true },
+  { prompt: '¿Quién es el líder de BTS?', answer: 'RM', options: ['RM', 'Jin', 'SUGA', 'j-hope'], about: 'rm', secret: true },
   { prompt: '¿Cuál es la canción principal del álbum «ARIRANG»?', answer: 'SWIM', options: ['SWIM', 'FYA', 'Yet To Come', 'ON'] },
 ];
 
@@ -76,13 +78,13 @@ type Fact = keyof MemberProfile;
 
 function whoHas(member: MemberProfile, fact: Fact, prompt: string, random: Random): Question {
   const others = BTS_MEMBERS.filter((other) => other[fact] !== member[fact]).map(({ stageName }) => stageName);
-  return { prompt, answer: member.stageName, options: shuffle([member.stageName, ...shuffle(others, random).slice(0, 3)], random) };
+  return { prompt, about: member.id, secret: true, answer: member.stageName, options: shuffle([member.stageName, ...shuffle(others, random).slice(0, 3)], random) };
 }
 
 function whatIs(member: MemberProfile, fact: Fact, prompt: string, random: Random, format = (value: string) => value): Question {
   const answer = String(member[fact]);
   const others = [...new Set(BTS_MEMBERS.map((other) => String(other[fact])))].filter((value) => value !== answer);
-  return { prompt, answer: format(answer), options: shuffle([answer, ...shuffle(others, random).slice(0, 3)], random).map(format) };
+  return { prompt, about: member.id, answer: format(answer), options: shuffle([answer, ...shuffle(others, random).slice(0, 3)], random).map(format) };
 }
 
 const MEMBER_QUESTIONS: Array<(member: MemberProfile, random: Random) => Question> = [

@@ -4,6 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useState } from 'react';
 import type { GameInfo } from '@/lib/games';
+import { useGamePhotos } from '@/hooks/useGamePhotos';
 import { bestOf, saveBest } from '@/store/scores';
 
 const HEARTS = Array.from({ length: 14 }, (_, index) => ({
@@ -30,6 +31,7 @@ interface ResultCardProps {
 export default function ResultCard({ game, points, title, value, detail, onAgain }: ResultCardProps) {
   const [previous] = useState(() => bestOf(game.id));
   const isBest = points > previous;
+  const { photo } = useGamePhotos();
 
   useEffect(() => { saveBest(game.id, points); }, [game.id, points]);
 
@@ -37,10 +39,11 @@ export default function ResultCard({ game, points, title, value, detail, onAgain
     <section className="result" aria-live="polite">
       {isBest && <HeartBurst />}
       <div className="photocard result-card">
-        <div className="absolute inset-0 grid content-center justify-items-center gap-2 p-5 text-center">
-          <h2 className="text-2xl sm:text-3xl">{title}</h2>
-          <p className="font-display text-7xl leading-none sm:text-8xl">{value}</p>
-          <p className="font-semibold">{detail}</p>
+        {photo && <img src={photo.url} alt={photo.title} referrerPolicy="no-referrer" />}
+        <div className="result-label">
+          <h2 className="text-xl">{title}</h2>
+          <p className="font-display text-5xl leading-none">{value}</p>
+          <p className="text-sm font-semibold">{detail}</p>
           {isBest && <p className="rounded-full bg-(--ink) px-3 py-1 text-sm font-semibold text-white">Tu mejor marca</p>}
         </div>
       </div>
