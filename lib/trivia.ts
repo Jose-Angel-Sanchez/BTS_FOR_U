@@ -1,131 +1,111 @@
-export interface TriviaQuestion {
-  question: string;
+import { type Random, shuffle } from '@/lib/random';
+
+export interface Question {
+  prompt: string;
   options: string[];
-  correctAnswer: string;
-  difficulty: 'easy' | 'medium' | 'hard';
+  answer: string;
 }
 
 export interface MemberProfile {
+  id: string;
   stageName: string;
   fullName: string;
   hometown: string;
   instagram: string;
   bt21: string;
-  role: string;
+  line: 'rap' | 'vocal';
   soloRelease: string;
   birthYear: number;
+  birthday: string;
+}
+
+export interface Song {
+  title: string;
+  year: number;
 }
 
 export const BTS_MEMBERS: MemberProfile[] = [
-  { stageName: 'RM', fullName: 'Kim Namjoon', hometown: 'Ilsan', instagram: 'rkive', bt21: 'KOYA', role: 'Lider', soloRelease: 'Indigo', birthYear: 1994 },
-  { stageName: 'Jin', fullName: 'Kim Seokjin', hometown: 'Anyang', instagram: 'jin', bt21: 'RJ', role: 'Vocalista', soloRelease: 'The Astronaut', birthYear: 1992 },
-  { stageName: 'SUGA', fullName: 'Min Yoongi', hometown: 'Daegu', instagram: 'agustd', bt21: 'SHOOKY', role: 'Rapero', soloRelease: 'D-DAY', birthYear: 1993 },
-  { stageName: 'j-hope', fullName: 'Jung Hoseok', hometown: 'Gwangju', instagram: 'uarmyhope', bt21: 'MANG', role: 'Rapero', soloRelease: 'Jack In The Box', birthYear: 1994 },
-  { stageName: 'Jimin', fullName: 'Park Jimin', hometown: 'Busan', instagram: 'j.m', bt21: 'CHIMMY', role: 'Vocalista', soloRelease: 'FACE', birthYear: 1995 },
-  { stageName: 'V', fullName: 'Kim Taehyung', hometown: 'Daegu', instagram: 'thv', bt21: 'TATA', role: 'Vocalista', soloRelease: 'Layover', birthYear: 1995 },
-  { stageName: 'Jung Kook', fullName: 'Jeon Jungkook', hometown: 'Busan', instagram: 'mnijungkook', bt21: 'COOKY', role: 'Vocalista', soloRelease: 'Golden', birthYear: 1997 },
+  { id: 'rm', stageName: 'RM', fullName: 'Kim Namjoon', hometown: 'Ilsan', instagram: 'rkive', bt21: 'KOYA', line: 'rap', soloRelease: 'Indigo', birthYear: 1994, birthday: '12 de septiembre' },
+  { id: 'jin', stageName: 'Jin', fullName: 'Kim Seokjin', hometown: 'Anyang', instagram: 'jin', bt21: 'RJ', line: 'vocal', soloRelease: 'The Astronaut', birthYear: 1992, birthday: '4 de diciembre' },
+  { id: 'suga', stageName: 'SUGA', fullName: 'Min Yoongi', hometown: 'Daegu', instagram: 'agustd', bt21: 'SHOOKY', line: 'rap', soloRelease: 'D-DAY', birthYear: 1993, birthday: '9 de marzo' },
+  { id: 'j-hope', stageName: 'j-hope', fullName: 'Jung Hoseok', hometown: 'Gwangju', instagram: 'uarmyhope', bt21: 'MANG', line: 'rap', soloRelease: 'Jack In The Box', birthYear: 1994, birthday: '18 de febrero' },
+  { id: 'jimin', stageName: 'Jimin', fullName: 'Park Jimin', hometown: 'Busan', instagram: 'j.m', bt21: 'CHIMMY', line: 'vocal', soloRelease: 'FACE', birthYear: 1995, birthday: '13 de octubre' },
+  { id: 'v', stageName: 'V', fullName: 'Kim Taehyung', hometown: 'Daegu', instagram: 'thv', bt21: 'TATA', line: 'vocal', soloRelease: 'Layover', birthYear: 1995, birthday: '30 de diciembre' },
+  { id: 'jungkook', stageName: 'Jung Kook', fullName: 'Jeon Jungkook', hometown: 'Busan', instagram: 'mnijungkook', bt21: 'COOKY', line: 'vocal', soloRelease: 'Golden', birthYear: 1997, birthday: '1 de septiembre' },
 ];
 
-const groupFacts = [
-  {
-    answer: '2013',
-    prompt: 'En que año debuto BTS oficialmente?',
-    options: ['2011', '2012', '2013', '2015'],
-    difficulty: 'easy' as const,
-  },
-  {
-    answer: 'ARMY',
-    prompt: 'Cual es el nombre oficial del fandom de BTS?',
-    options: ['MOA', 'ARMY', 'ENGENE', 'CARAT'],
-    difficulty: 'easy' as const,
-  },
-  {
-    answer: 'Proof',
-    prompt: 'Que album antologico repasa la historia de BTS?',
-    options: ['BE', 'Proof', 'WINGS', 'Butter'],
-    difficulty: 'medium' as const,
-  },
-  {
-    answer: 'Beyond The Scene',
-    prompt: 'Que expansion en ingles ha usado BTS oficialmente?',
-    options: ['Beyond The Story', 'Beyond The Scene', 'Bulletproof Team Sound', 'Boys Through Sound'],
-    difficulty: 'medium' as const,
-  },
+export const BTS_SONGS: Song[] = [
+  { title: 'No More Dream', year: 2013 },
+  { title: 'N.O', year: 2013 },
+  { title: 'Boy In Luv', year: 2014 },
+  { title: 'Danger', year: 2014 },
+  { title: 'I NEED U', year: 2015 },
+  { title: 'DOPE', year: 2015 },
+  { title: 'RUN', year: 2015 },
+  { title: 'FIRE', year: 2016 },
+  { title: 'Blood Sweat & Tears', year: 2016 },
+  { title: 'Spring Day', year: 2017 },
+  { title: 'DNA', year: 2017 },
+  { title: 'FAKE LOVE', year: 2018 },
+  { title: 'IDOL', year: 2018 },
+  { title: 'Boy With Luv', year: 2019 },
+  { title: 'Black Swan', year: 2020 },
+  { title: 'ON', year: 2020 },
+  { title: 'Dynamite', year: 2020 },
+  { title: 'Life Goes On', year: 2020 },
+  { title: 'Butter', year: 2021 },
+  { title: 'Permission to Dance', year: 2021 },
+  { title: 'Yet To Come', year: 2022 },
+  { title: 'Take Two', year: 2023 },
+  { title: 'SWIM', year: 2026 },
 ];
 
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+const GROUP_QUESTIONS: Question[] = [
+  { prompt: '¿En qué año debutó BTS?', answer: '2013', options: ['2011', '2012', '2013', '2015'] },
+  { prompt: '¿Con qué canción debutó BTS?', answer: 'No More Dream', options: ['No More Dream', 'Boy In Luv', 'I NEED U', 'Danger'] },
+  { prompt: '¿Cómo se llama el fandom de BTS?', answer: 'ARMY', options: ['MOA', 'ARMY', 'ENGENE', 'CARAT'] },
+  { prompt: '¿Qué álbum antológico repasa la historia de BTS?', answer: 'Proof', options: ['BE', 'Proof', 'WINGS', 'ARIRANG'] },
+  { prompt: '¿Qué frase en inglés adoptó BTS para su nombre en 2017?', answer: 'Beyond The Scene', options: ['Beyond The Story', 'Beyond The Scene', 'Behind The Sound', 'Born To Shine'] },
+  { prompt: '¿Qué canción fue su primer número 1 en el Billboard Hot 100?', answer: 'Dynamite', options: ['Dynamite', 'Butter', 'DNA', 'Boy With Luv'] },
+  { prompt: '¿Quién inventó la palabra «borahae»?', answer: 'V', options: ['V', 'Jimin', 'RM', 'Jin'] },
+  { prompt: '¿Quién es el líder de BTS?', answer: 'RM', options: ['RM', 'Jin', 'SUGA', 'j-hope'] },
+  { prompt: '¿Cuál es la canción principal del álbum «ARIRANG»?', answer: 'SWIM', options: ['SWIM', 'FYA', 'Yet To Come', 'ON'] },
+];
+
+type Fact = keyof MemberProfile;
+
+function whoHas(member: MemberProfile, fact: Fact, prompt: string, random: Random): Question {
+  const others = BTS_MEMBERS.filter((other) => other[fact] !== member[fact]).map(({ stageName }) => stageName);
+  return { prompt, answer: member.stageName, options: shuffle([member.stageName, ...shuffle(others, random).slice(0, 3)], random) };
 }
 
-function pickWrongAnswers<T extends keyof MemberProfile>(member: MemberProfile, key: T, count = 3): string[] {
-  const unique = Array.from(
-    new Set(BTS_MEMBERS.filter((entry) => entry.stageName !== member.stageName).map((entry) => String(entry[key]))),
-  );
-  return shuffle(unique).slice(0, count);
+function whatIs(member: MemberProfile, fact: Fact, prompt: string, random: Random, format = (value: string) => value): Question {
+  const answer = String(member[fact]);
+  const others = [...new Set(BTS_MEMBERS.map((other) => String(other[fact])))].filter((value) => value !== answer);
+  return { prompt, answer: format(answer), options: shuffle([answer, ...shuffle(others, random).slice(0, 3)], random).map(format) };
 }
 
-function buildMemberQuestions(member: MemberProfile): TriviaQuestion[] {
-  return [
-    {
-      question: `Que integrante usa el nombre completo "${member.fullName}"?`,
-      correctAnswer: member.stageName,
-      options: shuffle([member.stageName, ...pickWrongAnswers(member, 'stageName')]),
-      difficulty: 'easy',
-    },
-    {
-      question: `Que integrante esta asociado al personaje BT21 "${member.bt21}"?`,
-      correctAnswer: member.stageName,
-      options: shuffle([member.stageName, ...pickWrongAnswers(member, 'stageName')]),
-      difficulty: 'medium',
-    },
-    {
-      question: `Que lanzamiento solista pertenece a ${member.stageName}?`,
-      correctAnswer: member.soloRelease,
-      options: shuffle([member.soloRelease, ...pickWrongAnswers(member, 'soloRelease')]),
-      difficulty: 'medium',
-    },
-    {
-      question: `Que cuenta de Instagram pertenece a ${member.stageName}?`,
-      correctAnswer: `@${member.instagram}`,
-      options: shuffle([`@${member.instagram}`, ...pickWrongAnswers(member, 'instagram').map((entry) => `@${entry}`)]),
-      difficulty: 'hard',
-    },
-    {
-      question: `De que ciudad es ${member.stageName}?`,
-      correctAnswer: member.hometown,
-      options: shuffle([member.hometown, ...pickWrongAnswers(member, 'hometown')]),
-      difficulty: 'hard',
-    },
-    {
-      question: `Cual es el rol principal de ${member.stageName} en BTS?`,
-      correctAnswer: member.role,
-      options: shuffle([member.role, ...pickWrongAnswers(member, 'role')]),
-      difficulty: 'medium',
-    },
-    {
-      question: `Que integrante nacio en ${member.birthYear}?`,
-      correctAnswer: member.stageName,
-      options: shuffle([member.stageName, ...pickWrongAnswers(member, 'stageName')]),
-      difficulty: 'hard',
-    },
-  ];
+const MEMBER_QUESTIONS: Array<(member: MemberProfile, random: Random) => Question> = [
+  (member, random) => whoHas(member, 'fullName', `¿Quién se llama ${member.fullName}?`, random),
+  (member, random) => whoHas(member, 'bt21', `¿Quién creó a ${member.bt21}, de BT21?`, random),
+  (member, random) => whoHas(member, 'birthYear', `¿Quién de ellos nació en ${member.birthYear}?`, random),
+  (member, random) => whoHas(member, 'birthday', `¿Quién cumple años el ${member.birthday}?`, random),
+  (member, random) => whoHas(member, 'soloRelease', `¿Quién lanzó «${member.soloRelease}» como solista?`, random),
+  (member, random) => whatIs(member, 'hometown', `¿De qué ciudad es ${member.stageName}?`, random),
+  (member, random) => whatIs(member, 'instagram', `¿Cuál es el Instagram de ${member.stageName}?`, random, (value) => `@${value}`),
+];
+
+export function buildTrivia(total = 10, random: Random = Math.random): Question[] {
+  const group = shuffle(GROUP_QUESTIONS, random).slice(0, Math.ceil(total * 0.4)).map((question) => ({ ...question, options: shuffle(question.options, random) }));
+  const members = shuffle(BTS_MEMBERS, random);
+  const builders = shuffle(MEMBER_QUESTIONS, random);
+  const personal = Array.from({ length: total - group.length }, (_, index) => builders[index % builders.length](members[index % members.length], random));
+  return shuffle([...group, ...personal], random);
 }
 
-export function generateTriviaQuestions(total = 8): TriviaQuestion[] {
-  const memberQuestions = shuffle(BTS_MEMBERS.flatMap(buildMemberQuestions));
-  const baseQuestions: TriviaQuestion[] = shuffle(
-    groupFacts.map((fact) => ({
-      question: fact.prompt,
-      correctAnswer: fact.answer,
-      options: shuffle([...fact.options]),
-      difficulty: fact.difficulty,
-    })),
-  );
+export const guessOptions = (memberId: string, random: Random = Math.random): string[] => {
+  const others = shuffle(BTS_MEMBERS.filter(({ id }) => id !== memberId), random).slice(0, 3);
+  return shuffle([...others.map(({ id }) => id), memberId], random);
+};
 
-  return shuffle([...baseQuestions, ...memberQuestions]).slice(0, total);
-}
+export const memberName = (id: string): string => BTS_MEMBERS.find((member) => member.id === id)?.stageName ?? id;
