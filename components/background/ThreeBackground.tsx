@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 import { usePathname } from 'next/navigation';
+import { supportsWebGL } from '@/lib/webgl';
 
 function LowPowerBackdrop() {
   return (
@@ -24,7 +25,8 @@ export default function ThreeBackground() {
       setIsLowPower(
         window.matchMedia('(pointer: coarse)').matches ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        window.innerWidth < 768,
+        window.innerWidth < 768 ||
+        !supportsWebGL(),
       );
     };
 
@@ -47,8 +49,6 @@ export default function ThreeBackground() {
     };
   }, [isLowPower, pathname]);
 
-  // On the videos page we use DiagonalImageGrid instead, so skip Three.js
-  // to avoid running two animation loops simultaneously.
   if (pathname?.startsWith('/videos')) return null;
 
   if (isLowPower) return <LowPowerBackdrop />;
