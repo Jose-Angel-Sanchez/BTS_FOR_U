@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vercel dev",
-    "build": "echo \"Backend API build is handled by Vercel Functions\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
