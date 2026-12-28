@@ -1,91 +1,63 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { Clapperboard, Gamepad2, Images } from 'lucide-react';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import OfficialLinks from '@/components/layout/OfficialLinks';
 import ThemeToggle from '@/components/layout/ThemeToggle';
+import { getFeedPage } from '@/lib/feed';
+import { pickSize, srcSet } from '@/lib/imageVariants';
+import { ratioOf } from '@/lib/masonry';
 
-export default function WelcomePage() {
+export const revalidate = 3600;
+export const maxDuration = 30;
+
+const FAN = [
+  { turn: '-13deg', color: 'var(--sky)', place: 'left-0 top-[9%] z-0' },
+  { turn: '12deg', color: 'var(--coral)', place: 'right-0 top-[7%] z-10' },
+  { turn: '-2deg', color: 'var(--butter)', place: 'left-1/2 top-0 z-20 -translate-x-1/2' },
+];
+
+const DOORS = [
+  { href: '/home', label: 'Ver fotos', icon: Images, style: 'btn-accent' },
+  { href: '/games', label: 'Jugar', icon: Gamepad2, style: 'btn-butter' },
+  { href: '/videos', label: 'Ver videos', icon: Clapperboard, style: '' },
+];
+
+export default async function WelcomePage() {
+  const feed = await getFeedPage(0);
+  const portraits = (feed?.items ?? []).filter((image) => ratioOf(image) > 1.2).slice(0, FAN.length);
+
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden text-foreground">
-      <header className="page-shell sticky top-0 z-20 pt-4">
-        <div className="surface-panel flex items-center justify-between rounded-[1.75rem] px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-(--accent) text-white shadow-[0_0_28px_rgba(143,58,196,0.38)]">
-              <span className="text-xs font-black uppercase tracking-[0.24em]">BTS</span>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-[0.28em] text-(--muted)">BTS Discovery</p>
-              <p className="text-sm font-semibold">Archivo visual y fan space</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-          </div>
-        </div>
+    <div className="shell flex min-h-dvh flex-col">
+      <header className="topbar-row">
+        <span className="brand">BTS For U</span>
+        <ThemeToggle />
       </header>
 
-      <main className="page-shell relative z-10 flex flex-1 items-center px-1 pb-8 pt-8">
-        <div className="grid w-full items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            className="max-w-3xl"
-          >
-            <p className="mb-4 text-xs uppercase tracking-[0.34em] text-(--muted)">Inicio</p>
-            <h1 className="text-5xl font-black leading-[0.92] tracking-[-0.06em] sm:text-7xl lg:text-[6.5rem]">
-              Todo BTS en un solo lugar.
-            </h1>
-            <p className="mt-6 max-w-2xl text-base leading-7 text-(--muted) sm:text-lg">
-              Galería del grupo, fotos por integrante, videos oficiales y juegos para ARMY en una experiencia inmersiva.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  href="/home"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-(--accent) px-6 py-4 text-sm font-semibold text-white shadow-[0_0_40px_rgba(143,58,196,0.38)]"
-                  style={{ color: '#fff' }}
-                >
-                  Entrar a la galería
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </motion.div>
-
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link href="/videos" className="surface-panel inline-flex items-center rounded-2xl px-6 py-4 text-sm font-semibold">
-                  Ver videos
-                </Link>
-              </motion.div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, delay: 0.18 }}
-            className="surface-panel-strong relative overflow-hidden rounded-4xl p-6"
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(143,58,196,0.24),transparent_42%)]" />
-            <div className="relative space-y-5">
-              <div>
-                <p className="text-xs uppercase tracking-[0.26em] text-(--muted)">Explora</p>
-                <p className="mt-2 text-xl font-bold">Fotos del grupo y de cada integrante</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-[0.26em] text-(--muted)">Descubre</p>
-                <p className="mt-2 text-xl font-bold">Videos oficiales y playlists para acompañarte</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-[0.26em] text-(--muted)">Juega</p>
-                <p className="mt-2 text-xl font-bold">Retos de trivia y puzzle inspirados en BTS</p>
+      <main className="grid flex-1 content-center items-center gap-8 py-4 md:grid-cols-[1.1fr_0.9fr] md:gap-12">
+        <div className="relative mx-auto aspect-[1.12] w-full max-w-[min(21rem,42dvh)] md:order-2 md:max-w-[min(30rem,70dvh)]">
+          {FAN.map(({ turn, color, place }, index) => (
+            <div key={turn} className={`absolute w-[52%] ${place}`}>
+              <div className="photocard" style={{ '--turn': turn, '--card': color } as CSSProperties}>
+                {portraits[index] && (
+                  <img src={pickSize(portraits[index], 474)} srcSet={srcSet(portraits[index])} sizes="(max-width: 767px) 45vw, 16rem" alt={portraits[index].title} fetchPriority="high" decoding="async" referrerPolicy="no-referrer" />
+                )}
               </div>
             </div>
-          </motion.div>
+          ))}
+        </div>
+
+        <div className="text-center md:text-left">
+          <h1 className="text-[2.7rem] sm:text-6xl lg:text-[5.4rem]">Todo BTS en un solo lugar</h1>
+          <p className="mx-auto mt-4 max-w-[34rem] text-lg text-muted md:mx-0">Fotos del grupo y de cada integrante, videos oficiales y cinco juegos para ARMY.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2 md:justify-start">
+            {DOORS.map(({ href, label, icon: Icon, style }) => (
+              <Link key={href} href={href} className={`btn ${style}`}><Icon aria-hidden="true" />{label}</Link>
+            ))}
+          </div>
         </div>
       </main>
+
+      <OfficialLinks />
     </div>
   );
 }
