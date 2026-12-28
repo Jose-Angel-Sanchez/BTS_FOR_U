@@ -3,6 +3,7 @@
 import { UIEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { useFeedImagePool, type FeedImageItem } from '@/hooks/useFeedImagePool';
+import { Check, X } from 'lucide-react';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 type PuzzleMode = 'timed' | 'collage';
@@ -152,7 +153,6 @@ function buildCollagePieces(
   return { pieces, boardColumns };
 }
 
-// ─── Spring preset for tile swaps ────────────────────────────────────────────
 const swapSpring = { type: 'spring' as const, stiffness: 380, damping: 32, mass: 0.85 };
 
 export default function FeedPuzzleGame() {
@@ -175,7 +175,6 @@ export default function FeedPuzzleGame() {
   const [moves, setMoves] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
-  // selectedCollageIndex tracks which slot is awaiting its swap partner
   const [selectedCollageIndex, setSelectedCollageIndex] = useState<number | null>(null);
 
   const [showImageSearch, setShowImageSearch] = useState(false);
@@ -222,7 +221,6 @@ export default function FeedPuzzleGame() {
     [mode, selectedImages, timedImage],
   );
 
-  // ── Timer ────────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!running || mode !== 'timed') return;
     if (secondsLeft <= 0) {
@@ -237,7 +235,6 @@ export default function FeedPuzzleGame() {
     return () => window.clearInterval(timer);
   }, [mode, running, secondsLeft]);
 
-  // ── Scroll to board when game starts ────────────────────────────────────
   useEffect(() => {
     if (running && boardContainerRef.current) {
       setTimeout(() => {
@@ -246,7 +243,6 @@ export default function FeedPuzzleGame() {
     }
   }, [running]);
 
-  // ── Win detection ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!running || !slots.length) return;
     const complete =
@@ -267,7 +263,6 @@ export default function FeedPuzzleGame() {
     }
   }, [mode, pieceMap, pieces.length, running, slots]);
 
-  // ── Keyboard dismiss ─────────────────────────────────────────────────────
   useEffect(() => {
     if (!showLoseAlert) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowLoseAlert(false); };
@@ -282,7 +277,6 @@ export default function FeedPuzzleGame() {
     return () => window.removeEventListener('keydown', onKey);
   }, [showReferenceModal]);
 
-  // ── Helpers ──────────────────────────────────────────────────────────────
   async function isImageUsable(url: string): Promise<boolean> {
     return new Promise((resolve) => {
       const img = new Image();
@@ -411,7 +405,6 @@ export default function FeedPuzzleGame() {
     setSplitByImage((c) => ({ ...c, [imageId]: c[imageId] ?? 9 }));
   }
 
-  // ── Core swap — always increments moves by exactly 1 ────────────────────
   function swapSlots(indexA: number, indexB: number) {
     if (indexA === indexB) return;
     setSlots((current) => {
@@ -419,22 +412,18 @@ export default function FeedPuzzleGame() {
       [next[indexA], next[indexB]] = [next[indexB], next[indexA]];
       return next;
     });
-    setMoves((v) => v + 1);   // ← single increment, never called twice
+    setMoves((v) => v + 1);
   }
 
-  // ── Slot click — does NOT call swapSlots inside a state updater ─────────
   function handleSlotClick(slotIndex: number) {
-    // First click → select the slot
     if (selectedCollageIndex === null) {
       setSelectedCollageIndex(slotIndex);
       return;
     }
-    // Second click on the same slot → deselect
     if (selectedCollageIndex === slotIndex) {
       setSelectedCollageIndex(null);
       return;
     }
-    // Second click on a different slot → swap then clear selection
     swapSlots(selectedCollageIndex, slotIndex);
     setSelectedCollageIndex(null);
   }
@@ -462,7 +451,6 @@ export default function FeedPuzzleGame() {
       ? Boolean(images.length && timedImage)
       : selectedImages.length >= 2 && selectedImages.length % 2 === 0;
 
-  // ── Shared puzzle tile renderer (used for both modes) ───────────────────
   function renderPuzzleGrid(slotsArr: Array<string | null>, columns: number, onSlotClick: (i: number) => void) {
     return (
       <LayoutGroup>
@@ -510,7 +498,6 @@ export default function FeedPuzzleGame() {
                   )}
                 </AnimatePresence>
 
-                {/* Correct / selected overlay pulse */}
                 {ok && !selected && (
                   <motion.div
                     className="absolute inset-0 pointer-events-none"
@@ -536,17 +523,14 @@ export default function FeedPuzzleGame() {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   return (
     <section className="surface-panel-strong w-full min-w-0 overflow-x-hidden rounded-4xl p-4 sm:p-7">
 
-      {/* ── Unified top control bar ──────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="mr-auto min-w-0 text-xl font-black text-(--text) sm:text-2xl">
           Puzzle del Feed BTS
         </h3>
 
-        {/* Mode toggles */}
         <button
           onClick={() => setMode('timed')}
           className={`rounded-xl px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors sm:text-xs
@@ -562,7 +546,6 @@ export default function FeedPuzzleGame() {
           Sin limite
         </button>
 
-        {/* Iniciar */}
         {!running && (
           <motion.button
             onClick={startCurrentMode}
@@ -574,7 +557,6 @@ export default function FeedPuzzleGame() {
           </motion.button>
         )}
 
-        {/* Reset */}
         <button
           onClick={resetCurrent}
           className="rounded-xl bg-(--surface-soft) px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-(--text) hover:bg-(--border) sm:text-xs"
@@ -582,7 +564,6 @@ export default function FeedPuzzleGame() {
           Reset
         </button>
 
-        {/* Cargar más (collage) */}
         {mode === 'collage' && (
           <button
             onClick={() =>
@@ -601,11 +582,9 @@ export default function FeedPuzzleGame() {
       {loading ? <p className="mt-3 text-sm text-(--muted)">Cargando imagenes del feed...</p> : null}
       {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
 
-      {/* ── Mode-specific config ─────────────────────────────────────────── */}
       {mode === 'timed' ? (
         <div className="mt-5 space-y-4">
           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-            {/* Difficulty */}
             <label className="block text-sm text-(--text)">
               <span className="mb-1 block font-semibold">Dificultad</span>
               <div
@@ -655,7 +634,6 @@ export default function FeedPuzzleGame() {
               </div>
             </label>
 
-            {/* Image picker */}
             <div className="min-w-0">
               <p className="text-sm text-(--text)">Imagen seleccionada</p>
               <div className="mt-1 flex items-center gap-2">
@@ -686,7 +664,6 @@ export default function FeedPuzzleGame() {
             </div>
           </div>
 
-          {/* Search grid */}
           <AnimatePresence>
             {showImageSearch && (
               <motion.div
@@ -709,7 +686,6 @@ export default function FeedPuzzleGame() {
                     </div>
                   ) : (
                     <>
-                      {/* More columns → smaller thumbnails */}
                       <div className="grid gap-1.5 grid-cols-6 sm:grid-cols-9 lg:grid-cols-12">
                         {visibleTimedSearchImages.map((image) => (
                           <button
@@ -748,12 +724,10 @@ export default function FeedPuzzleGame() {
           </AnimatePresence>
         </div>
       ) : (
-        /* ── Collage image selection ──────────────────────────────────── */
         <div className="mt-5 space-y-4">
           <p className="text-sm text-(--text)">
             Selecciona imágenes (mínimo 2, cantidad par).
           </p>
-          {/* More columns → smaller thumbnails */}
           <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-6 lg:grid-cols-8">
             {visibleCollageImages.map((image) => {
               const checked = selectedIds.includes(image.id);
@@ -768,7 +742,7 @@ export default function FeedPuzzleGame() {
                   <img src={image.url} alt={image.title} width={56} height={56} className="h-full w-full object-cover" />
                   {checked && (
                     <div className="absolute inset-0 grid place-items-center bg-black/35">
-                      <span className="rounded-full bg-(--accent) px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">✓</span>
+                      <span className="rounded-full bg-(--accent) px-1.5 py-0.5 text-[9px] font-bold uppercase text-white"><Check className="h-3 w-3" aria-label="Seleccionada" /></span>
                     </div>
                   )}
                 </motion.button>
@@ -778,7 +752,6 @@ export default function FeedPuzzleGame() {
         </div>
       )}
 
-      {/* ── Puzzle board ─────────────────────────────────────────────────── */}
       <AnimatePresence>
         {(running || won || lost) && (
           <motion.div
@@ -789,7 +762,6 @@ export default function FeedPuzzleGame() {
             ref={boardContainerRef}
             className="mx-auto mt-5 w-full max-w-7xl lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)] lg:items-stretch lg:gap-4"
           >
-            {/* Left: shuffled puzzle */}
             <div className="min-w-0 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs uppercase tracking-[0.14em] text-(--muted)">Ordena el puzzle</p>
@@ -818,7 +790,6 @@ export default function FeedPuzzleGame() {
               </div>
             </div>
 
-            {/* Right: reference panel */}
             <div className="hidden min-w-0 flex-col rounded-2xl border border-(--border) bg-(--surface-soft) p-2.5 min-h-72 lg:flex">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <p className="text-xs uppercase tracking-[0.14em] text-(--muted)">Referencia</p>
@@ -870,7 +841,6 @@ export default function FeedPuzzleGame() {
         )}
       </AnimatePresence>
 
-      {/* ── Reference modal ──────────────────────────────────────────────── */}
       <AnimatePresence>
         {showReferenceModal && referenceImage && (
           <motion.div
@@ -893,10 +863,11 @@ export default function FeedPuzzleGame() {
               <div className="mb-2 flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--muted)">Referencia</p>
                 <button
+                  aria-label="Cerrar"
                   onClick={() => setShowReferenceModal(false)}
                   className="rounded-lg bg-white/10 px-2 py-1 text-xs text-white/90 hover:bg-white/20"
                 >
-                  ✕
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
               {mode === 'collage' ? (
@@ -939,7 +910,6 @@ export default function FeedPuzzleGame() {
         )}
       </AnimatePresence>
 
-      {/* ── Win banner ───────────────────────────────────────────────────── */}
       <AnimatePresence>
         {won && (
           <motion.div
@@ -956,7 +926,6 @@ export default function FeedPuzzleGame() {
         )}
       </AnimatePresence>
 
-      {/* ── Win alert modal ──────────────────────────────────────────────── */}
       <AnimatePresence>
         {showWinAlert && (
           <motion.div
@@ -988,7 +957,6 @@ export default function FeedPuzzleGame() {
         )}
       </AnimatePresence>
 
-      {/* ── Lose alert modal ─────────────────────────────────────────────── */}
       <AnimatePresence>
         {showLoseAlert && (
           <motion.div
@@ -1009,10 +977,11 @@ export default function FeedPuzzleGame() {
             >
               <div className="mb-2 flex justify-end">
                 <button
+                  aria-label="Cerrar"
                   onClick={() => setShowLoseAlert(false)}
                   className="rounded-lg bg-white/10 px-2 py-1 text-sm text-white/90 hover:bg-white/20"
                 >
-                  ✕
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
               <p className="text-3xl font-black text-rose-200">Tiempo agotado</p>
