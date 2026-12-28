@@ -11,7 +11,6 @@ const DiagonalImageGrid = dynamic(() => import('@/components/videos/Diagonalimag
   loading: () => null,
 });
 
-// ── Featured videos (always shown prominently) ───────────────────────────────
 const FEATURED = [
   {
     id: 'featured-fya',
@@ -23,27 +22,25 @@ const FEATURED = [
     id: 'playlist-army-radio',
     title: 'Lista BTS en reproduccion continua',
     eyebrow: 'Playlist',
-    videoId: null, // playlist embed — special src below
+    videoId: null,
     src: 'https://www.youtube-nocookie.com/embed/videoseries?list=RDEMI0V0e34vA6znf4KLMCIbbQ',
     posterSrc: 'https://i.ytimg.com/vi/QWDayFgPDjQ/maxresdefault.jpg',
   },
 ];
 
-// ── Extended catalog (from mockFeedData + extra well-known BTS IDs) ──────────
 const CATALOG_VIDEO_IDS = [
-  'gdZLi9oWNZg', // Dynamite
-  'WMweEpGlu_U', // Butter
-  'XsX3ATc3FbA', // Boy With Luv
-  'pBuZEGYXA6E', // IDOL
-  'CuklIb9d3fI', // Permission to Dance
-  'kXpOEzNZ8hQ', // ON
-  '7C2z4GqqS5E', // Fake Love
-  'xEeFrLSkMm8', // Spring Day
-  'ALj5MKjy2BU', // FIRE
-  'BVwAVbKYYeM', // DOPE
+  'gdZLi9oWNZg',
+  'WMweEpGlu_U',
+  'XsX3ATc3FbA',
+  'pBuZEGYXA6E',
+  'CuklIb9d3fI',
+  'kXpOEzNZ8hQ',
+  '7C2z4GqqS5E',
+  'xEeFrLSkMm8',
+  'ALj5MKjy2BU',
+  'BVwAVbKYYeM',
 ];
 
-// Merge mockFeedData entries (which may have richer title/thumbnail) with fallback list
 const catalogVideos = (() => {
   const fromMock = mockFeedData.filter((item) =>
     CATALOG_VIDEO_IDS.includes(item.videoId ?? ''),
@@ -53,14 +50,13 @@ const catalogVideos = (() => {
   const fromIds = CATALOG_VIDEO_IDS.filter((id) => !fromMockIds.has(id)).map((id) => ({
     id,
     videoId: id,
-    title: id, // title will be overridden by poster if thumbnail loads
+    title: id,
     imageUrl: undefined,
   }));
 
   return [...fromMock, ...fromIds];
 })();
 
-// ── Animation variants ────────────────────────────────────────────────────────
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   show: (i: number) => ({
@@ -75,7 +71,6 @@ const cardHover = {
   hover: { y: -5, scale: 1.018, transition: { type: 'spring' as const, stiffness: 280, damping: 22 } },
 } satisfies Variants;
 
-// ── Filter tabs ───────────────────────────────────────────────────────────────
 const FILTERS = ['Todos', 'MVs', 'Playlists'] as const;
 type Filter = (typeof FILTERS)[number];
 
@@ -109,7 +104,6 @@ export default function VideosPage() {
   return (
     <div className="relative min-h-screen mt-10">
 
-      {/* ── Sticky background layer ───────────────────────────────────────── */}
       <section
         className="sticky top-0 h-0 w-full overflow-visible"
         style={isMobile ? { contentVisibility: 'auto', containIntrinsicSize: '100vh' } : undefined}
@@ -129,7 +123,6 @@ export default function VideosPage() {
         )}
       </section>
 
-      {/* ── HERO title content (no full-screen spacer) ───────────────────── */}
       <section
         ref={heroRef}
         className="relative z-10 w-full px-6 pb-6 pt-4"
@@ -163,7 +156,6 @@ export default function VideosPage() {
         </motion.div>
       </section>
 
-      {/* ── FEATURED — two large embeds ──────────────────────────────────── */}
       <section
         className="page-shell relative z-10 px-4 py-10 sm:px-6"
         style={isMobile ? { contentVisibility: 'auto', containIntrinsicSize: '60rem' } : undefined}
@@ -213,7 +205,6 @@ export default function VideosPage() {
         </div>
       </section>
 
-      {/* ── CATALOG — extended grid with filter tabs ─────────────────────── */}
       <section
         className="page-shell relative z-10 px-4 pb-20 sm:px-6"
         style={isMobile ? { contentVisibility: 'auto', containIntrinsicSize: '80rem' } : undefined}
@@ -234,7 +225,6 @@ export default function VideosPage() {
 
         {(!isMobile || mobileCatalogVisible) ? (
           <>
-        {/* Section header + filter tabs */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -250,7 +240,6 @@ export default function VideosPage() {
             </h2>
           </motion.div>
 
-          {/* Filter pills */}
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -275,7 +264,6 @@ export default function VideosPage() {
           </motion.div>
         </div>
 
-        {/* Video grid — 2 cols mobile, 3 tablet, 4 desktop */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeFilter}

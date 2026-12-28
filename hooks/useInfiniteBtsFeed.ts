@@ -63,7 +63,6 @@ function writeFeedCache(member: string | undefined, next: FeedCacheBucket) {
     };
     localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(parsed));
   } catch {
-    // Ignore cache write failures.
   }
 }
 

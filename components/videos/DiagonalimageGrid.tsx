@@ -8,18 +8,16 @@ import type { FeedImage } from '@/types/feed';
 
 type GridImage = Pick<FeedImage, 'id' | 'url' | 'title'>;
 
-// ── Row configuration ─────────────────────────────────────────────────────────
-const DESKTOP_TILE_W = 210;  // px
-const DESKTOP_TILE_H = 132;  // px
-const DESKTOP_GAP = 10;      // px between tiles
-const DESKTOP_PER_ROW = 12;  // tiles per copy (doubled for seamless loop)
+const DESKTOP_TILE_W = 210;
+const DESKTOP_TILE_H = 132;
+const DESKTOP_GAP = 10;
+const DESKTOP_PER_ROW = 12;
 
 const MOBILE_TILE_W = 146;
 const MOBILE_TILE_H = 92;
 const MOBILE_GAP = 8;
 const MOBILE_PER_ROW = 8;
 
-// Each row: which image subset, direction, and speed (seconds for one full loop)
 const ROW_CONFIGS = [
   { startAt: 0,  reverse: false, duration: 48 },
   { startAt: 4,  reverse: true,  duration: 38 },
@@ -49,7 +47,6 @@ function buildStrip(images: GridImage[], startAt: number, perRow: number): GridI
   return row;
 }
 
-// ── Theme-aware overlay colours ───────────────────────────────────────────────
 const DARK_OVERLAY = 'rgba(6, 3, 18, 0.72)';
 const LIGHT_OVERLAY = 'rgba(245, 240, 255, 0.76)';
 
@@ -116,7 +113,6 @@ export default function DiagonalImageGrid() {
     void loadNext();
   }, [hasMore, isLoading, loadNext, perRow, pool.length]);
 
-  // Sync with the app's data-theme attribute (same mechanism as ThreeBackground)
   useEffect(() => {
     const update = () => {
       const isLight = document.documentElement.dataset.theme === 'light';
@@ -137,9 +133,6 @@ export default function DiagonalImageGrid() {
       className="pointer-events-none absolute inset-x-0 top-0 h-screen overflow-hidden"
       aria-hidden="true"
     >
-      {/* ── Rotated grid container ──────────────────────────────────────────
-           Rotate -12° and scale up to fill corners. The negative margin
-           on inset ensures the rotated content covers the full viewport.   */}
       <div
         className="absolute"
         style={{
@@ -155,11 +148,8 @@ export default function DiagonalImageGrid() {
       >
         {visibleRows.map((cfg, rowIdx) => {
           const images = buildStrip(pool, cfg.startAt, perRow);
-          // Double images for seamless loop
           const doubled = [...images, ...images];
 
-          // Reverse direction: start at -STRIP_W, animate to 0
-          // Forward direction: start at 0, animate to -STRIP_W
           const fromX = cfg.reverse ? -stripW : 0;
           const toX   = cfg.reverse ? 0 : -stripW;
 
@@ -210,13 +200,11 @@ export default function DiagonalImageGrid() {
         })}
       </div>
 
-      {/* ── Theme overlay — tints and softens the grid ─────────────────── */}
       <div
         className="absolute inset-0 transition-colors duration-700"
         style={{ background: overlayColor }}
       />
 
-      {/* ── Edge vignettes (top/bottom fade to true bg) ────────────────── */}
       <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-(--background)/90 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-(--background)/90 to-transparent" />
     </div>

@@ -116,7 +116,6 @@ export async function GET(request: Request) {
     }
   }
 
-  // 🔥 FILTRO REAL POR INTEGRANTE
   if (member && MEMBER_MAP[member]) {
     const keywords = MEMBER_MAP[member];
 
@@ -126,7 +125,6 @@ export async function GET(request: Request) {
     });
   }
 
-  // 🔥 LIMPIEZA
   const normalizedItems = items
     .filter((item) => item.url?.startsWith('http'))
     .filter((item) => {

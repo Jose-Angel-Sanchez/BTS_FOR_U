@@ -15,7 +15,6 @@ export default function VideoModal({ videoId, isOpen, onClose }: VideoModalProps
     onClose();
   };
   
-  // Disable body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -32,7 +31,6 @@ export default function VideoModal({ videoId, isOpen, onClose }: VideoModalProps
       {isOpen && videoId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-10">
           
-          {/* Backdrop */}
           <motion.div 
             initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             animate={{ opacity: 1, backdropFilter: 'blur(16px)' }}
@@ -41,7 +39,6 @@ export default function VideoModal({ videoId, isOpen, onClose }: VideoModalProps
             className="absolute inset-0 bg-black/80"
           />
 
-          {/* Modal Content */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -49,7 +46,6 @@ export default function VideoModal({ videoId, isOpen, onClose }: VideoModalProps
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="relative z-10 w-full max-w-5xl aspect-video overflow-hidden rounded-2xl bg-transparent shadow-2xl backdrop-blur-xl"
           >
-            {/* Close button */}
             <button 
               onClick={close}
               className="absolute right-4 top-4 z-20 rounded-full bg-black/30 p-2 text-white transition-colors hover:bg-white hover:text-black backdrop-blur-md"
