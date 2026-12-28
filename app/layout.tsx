@@ -3,8 +3,8 @@ import './globals.css';
 import ThreeBackground from '@/components/background/ThreeBackground';
 
 export const metadata: Metadata = {
-  title: 'BTS For U 💜',
-  description: 'Galeria visual, juegos y videos de BTS en una experiencia nativa en español.',
+  title: 'BTS For U',
+  description: 'Galería visual, juegos y videos de BTS en una experiencia nativa en español.',
   robots: { index: true, follow: true },
 };
 

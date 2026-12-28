@@ -39,7 +39,7 @@ export default function WelcomePage() {
               Todo BTS en un solo lugar.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-(--muted) sm:text-lg">
-              Galeria del grupo, fotos por integrante, videos oficiales y juegos para ARMY en una experiencia inmersiva.
+              Galería del grupo, fotos por integrante, videos oficiales y juegos para ARMY en una experiencia inmersiva.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -49,7 +49,7 @@ export default function WelcomePage() {
                   className="inline-flex items-center gap-2 rounded-2xl bg-(--accent) px-6 py-4 text-sm font-semibold text-white shadow-[0_0_40px_rgba(143,58,196,0.38)]"
                   style={{ color: '#fff' }}
                 >
-                  Entrar a la galeria
+                  Entrar a la galería
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </motion.div>
@@ -76,7 +76,7 @@ export default function WelcomePage() {
               </div>
               <div>
                 <p className="text-xs uppercase tracking-[0.26em] text-(--muted)">Descubre</p>
-                <p className="mt-2 text-xl font-bold">Videos oficiales y playlists para acompanarte</p>
+                <p className="mt-2 text-xl font-bold">Videos oficiales y playlists para acompañarte</p>
               </div>
               <div>
                 <p className="text-xs uppercase tracking-[0.26em] text-(--muted)">Juega</p>
