@@ -1,133 +1,72 @@
-# BTS Discovery
+# BTS For U
 
-Experiencia web para fans de BTS construida con Next.js: galeria de imagenes, videos embebidos y minijuegos interactivos.
+Sitio para ARMY hecho con Next.js: fotos de BTS en una galería sin fin, videos oficiales y cinco juegos. En línea en https://bts-for-u.vercel.app
 
-## Caracteristicas
+## Qué incluye
 
-- Galeria filtrable por integrante con feed infinito.
-- Seccion de videos con reproduccion embebida y modal detallada.
-- Minijuegos (trivia, puzzle y arcade tipo breakout).
-- Personalizacion local (preferencias, interacciones y blacklist).
-- UI responsive con soporte de tema claro/oscuro.
+- **Fotos**: galería por columnas con filtro por integrante, visor a pantalla completa, descarga, copia, QR y opción de ocultar.
+- **Videos**: videos oficiales de YouTube que solo cargan el reproductor al tocarlos.
+- **Juegos**: Trivia, ¿Quién es?, Línea del tiempo, Rompe bloques y Puzzle. Cada uno guarda tu mejor marca en el navegador.
+- Tema claro y oscuro, y diseño propio para celular, tableta y escritorio.
 
-## Stack Tecnologico
+## Cómo carga rápido
 
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- Framer Motion
-- Three.js
+- Cada foto se pide en el tamaño de la pantalla (`lib/imageVariants.ts`), nunca el original.
+- El servidor lee la proporción real de cada foto (`lib/imageHeader.ts`), así nada brinca al cargar.
+- Solo existen en la página las fotos cercanas a la pantalla (`lib/masonry.ts`, `components/gallery/PhotoBoard.tsx`).
+- El feed se guarda en caché en el servidor y en la CDN (`lib/feed.ts`), y la primera página viaja ya en el HTML.
 
-## Requisitos
+## Tecnologías
 
-- Node.js 20+
-- pnpm 9+
+Next.js 16, React 19, TypeScript y Tailwind CSS 4. Los juegos usan canvas y CSS, sin librerías extra.
 
-## Instalacion
+## Desarrollo
 
-1. Clona el repositorio.
-2. Instala dependencias:
+Necesitas Node.js 22.18 o posterior y pnpm 10.
 
 ```bash
 pnpm install
-```
-
-3. Ejecuta en desarrollo:
-
-```bash
 pnpm dev
-```
-
-4. Abre `http://localhost:3000`.
-
-## Scripts Disponibles
-
-```bash
-pnpm dev      # servidor de desarrollo
-pnpm build    # build de produccion
-pnpm start    # ejecuta build de produccion
-pnpm lint     # lint del proyecto
-```
-
-## Rutas Principales
-
-- `/` Inicio / landing
-- `/home` Galeria principal
-- `/games` Minijuegos
-- `/videos` Videoteca
-
-## Estructura General
-
-- `app/` rutas y layouts de Next.js
-- `components/` UI, feed, juegos y modales
-- `hooks/` logica reutilizable (feed, IA, etc.)
-- `lib/` utilidades, scraping y datos base
-- `store/` persistencia local y preferencias
-- `types/` tipos compartidos
-
-## Configuracion de Entorno
-
-Si agregas variables de entorno, crea un archivo `.env.local` en la raiz del proyecto.
-
-Ejemplo:
-
-```bash
-# .env.local (Este proyecto no almacena ningún dato personal, solo usa local storage)
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
-
-## Como Aportar
-
-Se aceptan aportaciones via issues y pull requests.
-
-1. Haz fork del repositorio.
-2. Crea una rama descriptiva:
-
-```bash
-git checkout -b feat/mejora-filtro-miembro
-```
-
-3. Implementa cambios pequenos y enfocados.
-4. Ejecuta validaciones antes de enviar:
-
-```bash
+pnpm test
 pnpm lint
 pnpm build
 ```
 
-5. Escribe un commit claro:
+## Estructura
 
-```bash
-git commit -m "feat: mejora filtrado por integrante en feed"
+```
+app/(site)       Fotos, videos y lista de juegos
+app/(play)       Pantalla completa de cada juego
+app/api          Feed de fotos y descarga
+components       Interfaz por sección
+lib              Lógica pura: feed, tamaños, columnas y reglas de los juegos
+store            Preferencias y marcas en el navegador
+test             Pruebas de lib
+backend_api      API independiente y opcional
 ```
 
-6. Abre un Pull Request con:
-- problema que resuelve
-- capturas o video (si hay cambios UI)
-- pasos para probar
+## Cómo aportar
 
-### Recomendaciones para PR
-
-- Evita mezclar refactors no relacionados.
-- Manten compatibilidad responsive (mobile y desktop).
-- Si tocas UX, incluye razon del cambio.
-- Si agregas dependencias, justificalas.
--Haz cambios pequeños, los cambios masivos / IA masiva se descartarán.
+1. Haz un fork y crea una rama descriptiva, por ejemplo `feat/filtro-integrante`.
+2. Haz cambios pequeños y enfocados, sin mezclar refactors ajenos. Los cambios masivos se descartan.
+3. Cuida que funcione en celular y escritorio, y justifica cada dependencia nueva.
+4. Antes de enviar, ejecuta `pnpm test`, `pnpm lint` y `pnpm build`.
+5. Abre un pull request con el problema que resuelve, capturas si cambia la interfaz y los pasos para probarlo.
 
 ## Licencia
 
-Este proyecto se distribuye bajo licencia **MIT con requisitos adicionales de atribucion y uso**, conforme al archivo `LICENSE`.
+MIT con requisitos adicionales de atribución y uso; el texto completo está en [LICENSE](LICENSE). En resumen:
 
-Resumen rapido (consulta `LICENSE` para el texto legal completo):
+- Puedes usar, copiar, modificar y distribuir el software si conservas el aviso de copyright, la licencia y la atribución.
+- Incluye en tu documentación o créditos: `Powered by BTS Discovery open-source project`.
+- No se permite usarlo para acoso, odio o abuso dirigido.
 
-- Se permite usar, copiar, modificar y distribuir el software.
-- Debes conservar el aviso de copyright, licencia y atribucion.
-- Se requiere incluir en documentacion/creditos:
-	- `Powered by BTS Discovery open-source project`
-- No se permite usar el software para sistemas de acoso, odio o abuso dirigido.
+## Créditos
 
-## Creditos
+- Las fotos pertenecen a sus autores y se muestran desde su sitio de origen: Getty Images, US BTS ARMY, Wikimedia Commons, Wallpapers.com, Pinterest, Reddit y X. El visor indica la fuente de cada una.
+- Tipografías [Bagel Fat One](https://github.com/JAMO-TYPEFACE/BagelFat) y [Onest](https://github.com/googlefonts/onest), con licencia SIL Open Font 1.1.
+- Iconos de [Lucide](https://lucide.dev), con licencia ISC.
 
-Proyecto open-source fandom BTS, ninguna imagen se almacena en servidores y todo se extrae de sitios ya existentes en internet, cada imagen lleva referencia al sitio e hipervínculos conectados de atribución, cualquier queja, comentario o mejora será bien recibido al correo vinculado a esta cuenta.
+Ninguna foto se guarda en este servidor. Para quejas, comentarios o mejoras, escribe al correo vinculado a esta cuenta de GitHub.
+
+Proyecto de fans sin relación con BTS, BIGHIT MUSIC ni HYBE.
