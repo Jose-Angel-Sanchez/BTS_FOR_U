@@ -6,7 +6,6 @@ import GameFrame from '@/components/games/GameFrame';
 import PixelPhoto from '@/components/games/PixelPhoto';
 import Quiz from '@/components/games/Quiz';
 import { type GamePhoto, loadPhoto } from '@/hooks/useGamePhotos';
-import { detectMembers } from '@/lib/btsFilter';
 import { fetchFeedPage } from '@/lib/clientFeed';
 import type { GameInfo } from '@/lib/games';
 import { ratioOf } from '@/lib/masonry';
@@ -25,7 +24,7 @@ interface Round {
 
 async function memberRounds(id: string): Promise<Round[]> {
   const { items } = await fetchFeedPage(0, id);
-  const clear = shuffle(items.filter(({ title }) => detectMembers(`bts ${title}`).join() === id))
+  const clear = shuffle(items.filter(({ member }) => member === id))
     .sort((a, b) => Number(ratioOf(b) > 1) - Number(ratioOf(a) > 1))
     .slice(0, 2);
   const photos = await Promise.all(clear.map((image) => loadPhoto(image).catch(() => null)));

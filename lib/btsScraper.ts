@@ -7,6 +7,7 @@ import type { FeedImage } from '@/types/feed';
 const SOURCE_DEADLINE_MS = 9000;
 const PAGE_TIMEOUT_MS = 6000;
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36';
+const SOLO_BONUS = 20;
 const SQUARE_AVATAR = /\/\d+x\d+_RS\//;
 
 interface FoundImage {
@@ -113,7 +114,7 @@ async function readPages(urls: string[], source: string): Promise<Draft[]> {
 const pagesFrom = (batch: number, count: number): number[] => Array.from({ length: count }, (_, i) => batch * count + i + 1);
 
 function getty(batch: number, member?: string): Promise<Draft[]> {
-  const topic = member ? `${member}-bts` : 'bts';
+  const topic = btsMemberProfiles.find(({ id }) => id === member)?.photoTopic ?? 'bts';
   return readPages(pagesFrom(batch, 3).map((page) => `https://www.gettyimages.com.mx/fotos/${topic}?page=${page}`), 'gettyimages');
 }
 
@@ -174,7 +175,7 @@ const SPECIFIC = new Set(['gettyimages', 'wallpapers', 'wikimedia', 'reddit']);
 function toFeedImage(draft: Draft, member?: string): FeedImage | null {
   const slug = titleFromUrl(draft.url);
   const title = cleanTitle(draft.alt.length > 8 ? draft.alt : slug || draft.alt);
-  const text = `${title} ${slug}`;
+  const text = `${draft.alt} ${slug}`;
   if (isNoise(text)) return null;
   if (SPECIFIC.has(draft.source) && !isLikelyBts(`${text} ${draft.source === 'wallpapers' ? 'bts' : ''}`)) return null;
 
@@ -187,7 +188,7 @@ function toFeedImage(draft: Draft, member?: string): FeedImage | null {
     title: title || 'BTS',
     url: draft.url,
     source: draft.source,
-    member: member ?? members[0] ?? null,
+    member: members.length === 1 ? members[0] : null,
     width: draft.width,
     height: draft.height,
     variants: draft.variants,
@@ -221,7 +222,8 @@ export async function scrapeBatch(batch: number, member?: string): Promise<FeedI
       seen.add(image.id);
       return true;
     });
-    return shuffle(images, random).sort((a, b) => relevance(b.title) - relevance(a.title));
+    const rank = (image: FeedImage) => relevance(image.title) + (member && image.member ? SOLO_BONUS : 0);
+    return shuffle(images, random).sort((a, b) => rank(b) - rank(a));
   });
   return interleave(groups);
 }

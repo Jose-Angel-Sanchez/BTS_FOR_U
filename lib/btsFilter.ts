@@ -3,7 +3,9 @@ import { btsMemberProfiles } from '@/lib/btsMembers';
 const EXCLUDED_TERMS = ['blackpink', 'twice', 'stray kids', 'newjeans', 'exo', 'nct', 'itzy', 'aespa', 'ive'];
 const STRICT_TERMS = ['bangtan', '방탄소년단', 'bulletproof boy scouts'];
 const SUPPORT_TERMS = ['kpop', 'k-pop', 'k pop', 'idol', 'hybe', 'bighit', 'big hit', 'army', 'ot7', 'music', 'award', 'concert', 'perform', 'press conference', 'stage', 'photoshoot', 'dispatch', 'festa', 'wallpaper', 'tour', 'kim namjoon', 'kim seokjin', 'min yoongi', 'jung hoseok', 'park jimin', 'kim taehyung', 'jeon jungkook'];
-const NOISE = /skytrain|bus rapid|rapid transit|railway|metro\b|station|\bline n|opaque|feather|logo|\bicon|favicon|symbol|banner|troph|\bchart|header|sprite|avatar|placeholder|thumbnail|button|\bmerch|billboard ad|\bmural|\bfans? (?:of|gather|wait|cheer|pose|hold|queue|take|arrive|line)|yoshihide|prime minister/i;
+const NOISE = /clip ?art|imagenes de stock|ilustracion|collage|\banime\b|cartoon|chibi|skytrain|bus rapid|rapid transit|railway|metro\b|station|\bline n|opaque|feather|logo|\bicon|favicon|symbol|banner|troph|\bchart|header|sprite|avatar|placeholder|thumbnail|button|\bmerch|billboard ad|\bmural|\bfans? (?:of|gather|wait|cheer|pose|hold|queue|take|arrive|line)|yoshihide|prime minister/i;
+const SITE_SUFFIX = /\s*[—|-]\s*(?:BTS )?(?:[\w-]+ ){0,3}(?:Pictures?|Wallpapers?(?:\.com)?)\s*$/i;
+const GENERIC_TITLE = /^(?:(?:this )?pin\b.{0,20}|image|imagen|photo|foto)$/i;
 const PORTRAIT_TERMS = ['selfie', 'selca', 'closeup', 'close up', 'portrait', 'photoshoot', 'dispatch', 'photocard'];
 const NAMES: Array<[RegExp, string]> = [
   [/\bbts\b/gi, 'BTS'],
@@ -35,8 +37,9 @@ export const isNoise = (text: string): boolean => NOISE.test(normalizeText(text)
 export function detectMembers(text: string): string[] {
   const haystack = normalizeText(text);
   const inContext = isWholeWord(haystack, 'bts') || hasBtsContext(haystack);
+  const namesV = /(?:^|[\s,&(])V(?:$|[\s,.)])/.test(text);
   return btsMemberProfiles
-    .filter(({ id, aliases }) => aliases.some((alias) => haystack.includes(alias)) || (inContext && id !== 'v' && isWholeWord(haystack, id)))
+    .filter(({ id, aliases }) => aliases.some((alias) => haystack.includes(alias)) || (inContext && (id === 'v' ? namesV : isWholeWord(haystack, id))))
     .map(({ id }) => id);
 }
 
@@ -69,7 +72,8 @@ export function titleFromUrl(url: string): string {
 }
 
 export function cleanTitle(raw: string): string {
-  let title = raw.replace(/[<>`]/g, '').replace(/\s+/g, ' ').trim();
+  let title = raw.replace(/[<>`]/g, '').replace(/\s+/g, ' ').replace(SITE_SUFFIX, '').trim();
+  if (GENERIC_TITLE.test(title)) return '';
   for (const [pattern, name] of NAMES) title = title.replace(pattern, name);
   if (title.length > 120) title = `${title.slice(0, 117).replace(/\s\S*$/, '')}…`;
   return title.charAt(0).toUpperCase() + title.slice(1);

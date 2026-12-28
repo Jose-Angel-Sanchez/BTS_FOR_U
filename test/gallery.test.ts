@@ -73,6 +73,8 @@ test('words that merely contain another group are kept', () => {
 test('members are detected by whole name', () => {
   assert.deepEqual(detectMembers('Jin and Jimin of BTS'), ['jin', 'jimin']);
   assert.deepEqual(detectMembers('Taehyung of BTS'), ['v']);
+  assert.deepEqual(detectMembers('SUGA, V, and RM of BTS'), ['rm', 'suga', 'v']);
+  assert.deepEqual(detectMembers('BTS live vs the world'), []);
   assert.deepEqual(detectMembers('Perform at the gym'), []);
 });
 
@@ -80,7 +82,11 @@ test('titles are readable', () => {
   assert.equal(titleFromUrl('https://wallpapers.com/images/high/bts-jungkook-concert-a1b2c3d4e5f6.jpg'), 'BTS Jung Kook concert');
   assert.equal(titleFromUrl('https://i.pinimg.com/736x/aa/bb/cc/aabbccddeeff00112233.jpg'), '');
   assert.equal(cleanTitle('j hope of bts <b>'), 'j-hope of BTS b'.replace(/^j/, 'J'));
+  assert.equal(cleanTitle('Seven idols in suits. — BTS Picture'), 'Seven idols in suits.');
+  assert.equal(cleanTitle('Pin'), '');
   assert.ok(isNoise('BTS Skytrain station') && isNoise('Fans of BTS wait') && !isNoise('BTS on stage'));
+  assert.ok(isNoise('ilustraciones, imágenes clip art de versus - v bts') && isNoise('rooftop painter - v bts fotografías e imágenes de stock'));
+  assert.equal(cleanTitle('Man in blue jacket — BTS V Wallpaper'), 'Man in blue jacket');
 });
 
 test('columns grow with the available width', () => {

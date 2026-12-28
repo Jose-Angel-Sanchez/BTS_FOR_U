@@ -9,19 +9,20 @@ export const PAGE_SIZE = 24;
 const PAGES_PER_BATCH = 8;
 const BATCH_SECONDS = 6 * 60 * 60;
 const MIN_SIDE = 140;
-const MAX_STRETCH = 2.8;
+const TALLEST = 2.8;
+const WIDEST = 0.53;
 
 const readBatch = unstable_cache(async (batch: number, member: string) => {
   const images = await scrapeBatch(batch, member || undefined);
   if (!images.length) throw new Error('empty batch');
   return images;
-}, ['bts-batch', 'v4'], { revalidate: BATCH_SECONDS });
+}, ['bts-batch', 'v6'], { revalidate: BATCH_SECONDS });
 
 async function measure(image: FeedImage): Promise<FeedImage | null> {
   const box = image.width && image.height ? { width: image.width, height: image.height } : await probeImage(pickSize(image, 200));
   if (!box || Math.min(box.width, box.height) < MIN_SIDE) return null;
   const stretch = box.height / box.width;
-  if (stretch > MAX_STRETCH || stretch < 1 / MAX_STRETCH) return null;
+  if (stretch > TALLEST || stretch < WIDEST) return null;
   return { ...image, ...(image.width ? {} : { ratio: Number(stretch.toFixed(4)) }) };
 }
 
@@ -34,7 +35,7 @@ const readPage = unstable_cache(async (page: number, member: string): Promise<Fe
   const more = start + PAGE_SIZE < images.length && page % PAGES_PER_BATCH < PAGES_PER_BATCH - 1;
   if (slice.length && !items.length) throw new Error('unreachable images');
   return { items, page, nextPage: more ? page + 1 : (batch + 1) * PAGES_PER_BATCH };
-}, ['bts-page', 'v4'], { revalidate: BATCH_SECONDS });
+}, ['bts-page', 'v6'], { revalidate: BATCH_SECONDS });
 
 export const toMember = (value: string | null | undefined): string => {
   const id = (value ?? '').toLowerCase();
