@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { readFeedStore } from '../src/store';
+import { readFeedStore } from '../src/store.js';
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   const store = await readFeedStore();

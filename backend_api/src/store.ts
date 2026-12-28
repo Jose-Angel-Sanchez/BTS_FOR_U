@@ -1,5 +1,5 @@
 import { kv } from '@vercel/kv';
-import type { FeedImage, FeedStore } from './types';
+import type { FeedImage, FeedStore } from './types.js';
 
 const FEED_KEY = 'bts:feed:v1';
 
@@ -13,13 +13,18 @@ export async function readFeedStore(): Promise<FeedStore | null> {
   }
 }
 
-export async function writeFeedStore(items: FeedImage[]): Promise<void> {
+export async function writeFeedStore(items: FeedImage[]): Promise<boolean> {
   const next: FeedStore = {
     savedAt: new Date().toISOString(),
     items,
   };
 
-  await kv.set(FEED_KEY, next);
+  try {
+    await kv.set(FEED_KEY, next);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function dedupeByUrl(items: FeedImage[]): FeedImage[] {

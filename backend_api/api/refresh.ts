@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { isAuthorizedRefresh } from '../src/auth';
-import { scrapeBtsImages } from '../src/scraper';
-import { dedupeByUrl, writeFeedStore } from '../src/store';
+import { isAuthorizedRefresh } from '../src/auth.js';
+import { scrapeBtsImages } from '../src/scraper.js';
+import { dedupeByUrl, writeFeedStore } from '../src/store.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST' && req.method !== 'GET') {
@@ -15,10 +15,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const scraped = await scrapeBtsImages(260);
     const deduped = dedupeByUrl(scraped);
-    await writeFeedStore(deduped);
+    const saved = await writeFeedStore(deduped);
 
-    return res.status(200).json({
-      ok: true,
+    return res.status(saved ? 200 : 503).json({
+      ok: saved,
       savedAt: new Date().toISOString(),
       count: deduped.length,
     });

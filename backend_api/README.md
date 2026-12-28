@@ -1,6 +1,6 @@
 # BTS Backend API
 
-Backend API separada para scraping + feed cacheado.
+API independiente con un feed guardado en KV. El sitio principal no depende de ella: usa `/api/bts-images`.
 
 ## Endpoints
 
@@ -20,7 +20,7 @@ Backend API separada para scraping + feed cacheado.
 
 1. Crea un proyecto nuevo en Vercel apuntando a esta carpeta: `backend_api`.
 2. Configura las variables de entorno.
-3. Verifica cron activo (`/api/refresh` cada 30 min).
+3. Verifica cron activo (`/api/refresh` una vez al día, el máximo del plan Hobby).
 
 ## Seguridad
 
@@ -28,4 +28,4 @@ Backend API separada para scraping + feed cacheado.
 
 - `Authorization: Bearer <CRON_SECRET o API_REFRESH_TOKEN>`
 
-Vercel Cron enviara automaticamente el header con `CRON_SECRET`.
+Vercel Cron enviará automáticamente el header con `CRON_SECRET`.

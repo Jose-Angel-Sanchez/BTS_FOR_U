@@ -1,4 +1,4 @@
-import type { FeedImage } from './types';
+import type { FeedImage } from './types.js';
 
 const IMAGE_EXT = /\.(jpg|jpeg|png|webp)(\?.*)?$/i;
 
@@ -9,13 +9,13 @@ const MEMBER_ALIASES: Record<string, string[]> = {
   'j-hope': ['j-hope', 'jhope', 'hoseok', 'jung hoseok'],
   jimin: ['jimin', 'park jimin'],
   v: ['v', 'taehyung', 'kim taehyung'],
-  jungkook: ['jungkook', 'jeon jungkook', 'jungkook'],
+  jungkook: ['jungkook', 'jeon jungkook', 'jung kook'],
 };
 
 function detectMember(text: string): string | null {
   const normalized = text.toLowerCase();
   for (const [member, aliases] of Object.entries(MEMBER_ALIASES)) {
-    if (aliases.some((alias) => normalized.includes(alias))) return member;
+    if (aliases.some((alias) => new RegExp(`(^|[^a-z0-9])${alias}([^a-z0-9]|$)`).test(normalized))) return member;
   }
   return null;
 }

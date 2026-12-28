@@ -1,7 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { readFeedStore } from '../src/store';
-import { scrapeBtsImages } from '../src/scraper';
-import { writeFeedStore } from '../src/store';
+import { scrapeBtsImages } from '../src/scraper.js';
+import { readFeedStore, writeFeedStore } from '../src/store.js';
 
 function normalizeMember(memberRaw: string): string {
   const member = memberRaw.toLowerCase().trim();
@@ -32,6 +31,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const start = page * size;
   const items = scoped.slice(start, start + size);
 
+  res.setHeader('Cache-Control', items.length ? 'public, s-maxage=1800, stale-while-revalidate=86400' : 'no-store');
   return res.status(200).json({
     items,
     page,
